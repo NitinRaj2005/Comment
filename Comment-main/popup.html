@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Comment Assistant</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="logo">Z</div>
+      <div>
+        <h1>Call Comment Assistant</h1>
+        <p>Speak naturally. Get a structured note.</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Call details</h2>
+        <span id="status" class="status">Ready</span>
+      </div>
+      <button id="micButton" class="mic-button" type="button">
+        <span class="mic-icon">🎙</span>
+        <span id="micLabel">Start speaking</span>
+      </button>
+      <p class="hint">Allow microphone access when Chrome asks. Speak clearly in English or Hinglish.</p>
+      <label for="transcript">Transcript</label>
+      <textarea id="transcript" rows="7" placeholder="Your spoken call details will appear here. You can also type or edit them."></textarea>
+      <div class="actions">
+        <button id="clearButton" class="secondary" type="button">Clear</button>
+        <button id="generateButton" class="primary" type="button">Prepare comment</button>
+      </div>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="section-heading">
+        <h2>Comment</h2>
+        <span class="output-tag">Draft</span>
+      </div>
+      <textarea id="comment" rows="4" placeholder="Your structured comment will appear here."></textarea>
+      <button id="copyButton" class="copy-button" type="button" disabled>Copy comment</button>
+    </section>
+    <p class="privacy">Avoid entering customer personal or payment information. Review every draft before using it.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
