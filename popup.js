@@ -69,9 +69,37 @@ function stopRecording() {
   if (recognition && isRecording) recognition.stop();
 }
 
-micButton.addEventListener("click", () => {
-  if (isRecording) stopRecording();
-  else startRecording();
+async function requestMicPermission() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Microphone access is not available in this extension context. Please update Chrome and check microphone settings.");
+    return false;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return true;
+  } catch (error) {
+    console.error("Microphone permission error:", error);
+    if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
+      alert("Microphone permission was blocked. Open chrome://settings/content/microphone, allow microphone access, and try again.");
+    } else if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+      alert("No microphone was found. Connect or enable a microphone, then try again.");
+    } else {
+      alert("Could not access the microphone: " + error.message);
+    }
+    return false;
+  }
+}
+
+micButton.addEventListener("click", async () => {
+  if (isRecording) {
+    stopRecording();
+    return;
+  }
+
+  const allowed = await requestMicPermission();
+  if (allowed) startRecording();
 });
 
 clearButton.addEventListener("click", () => {
