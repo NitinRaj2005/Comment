@@ -7,6 +7,9 @@ const generateButton = document.getElementById("generateButton");
 const clearButton = document.getElementById("clearButton");
 const copyButton = document.getElementById("copyButton");
 
+// Local development URL. Change this to the deployed HTTPS backend URL later.
+const API_BASE_URL = "http://localhost:3000";
+
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isRecording = false;
@@ -97,7 +100,6 @@ micButton.addEventListener("click", async () => {
     stopRecording();
     return;
   }
-
   const allowed = await requestMicPermission();
   if (allowed) startRecording();
 });
@@ -110,15 +112,40 @@ clearButton.addEventListener("click", () => {
   setStatus("Ready");
 });
 
-generateButton.addEventListener("click", () => {
-  const notes = transcriptBox.value.trim();
-  if (!notes) {
+generateButton.addEventListener("click", async () => {
+  const transcript = transcriptBox.value.trim();
+  if (!transcript) {
     alert("Please speak or type the call details first.");
     return;
   }
-  // Temporary preview only. AI-based structuring will be connected through a secure backend.
-  commentBox.value = notes;
-  copyButton.disabled = false;
+
+  generateButton.disabled = true;
+  generateButton.textContent = "Generating…";
+  setStatus("Generating comment…");
+  commentBox.value = "";
+  copyButton.disabled = true;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/generate-comment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transcript })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Could not generate comment.");
+    commentBox.value = data.comment;
+    copyButton.disabled = !data.comment;
+    setStatus("Comment ready");
+  } catch (error) {
+    console.error("Generation error:", error);
+    setStatus("Generation failed");
+    alert(error.message.includes("Failed to fetch")
+      ? "Could not reach the backend. Start the backend on localhost:3000 and try again."
+      : error.message);
+  } finally {
+    generateButton.disabled = false;
+    generateButton.textContent = "Generate comment";
+  }
 });
 
 copyButton.addEventListener("click", async () => {
