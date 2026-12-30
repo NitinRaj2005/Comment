@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Zomato Support Comment Assistant",
+  "version": "0.1.0",
+  "description": "Turn spoken support-call notes into structured comments.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Support Comment Assistant"
+  },
+  "permissions": ["storage"]
+}
